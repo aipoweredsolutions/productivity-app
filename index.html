@@ -4702,7 +4702,8 @@
       const message=document.getElementById('dataSavedNoticeText');
       if(!notice||!message)return;
       const fileOrigin=location.protocol==='file:';
-      const atRisk=fileOrigin||!storageAvailable;
+      const safariTab=isSafariTabAtRisk();
+      const atRisk=fileOrigin||!storageAvailable||safariTab;
       notice.classList.toggle('storage-risk',!storageAvailable);
       const dismissed=atRisk&&isStorageNoticeDismissed();
       notice.hidden=!atRisk&&!data.settings.sampleData;
@@ -4711,6 +4712,7 @@
       if(dismissButton)dismissButton.hidden=!atRisk||dismissed;
       if(!storageAvailable)message.textContent='Browser storage is unavailable. Changes may not survive closing this page; export a JSON backup now.';
       else if(fileOrigin)message.textContent='A quick tip: a file workspace may not move with your browser. Export a JSON backup occasionally to keep a copy.';
+      else if(safariTab)message.textContent='On Apple devices, the browser can erase this planner’s data if you don’t open it for about a week. Add it to your Home Screen (iPhone, iPad) or Dock (Mac) to keep it safe. Settings → About & help shows how.';
       else message.textContent=data.settings.sampleData?'Fictional teacher examples are loaded. Names and figures are illustrative; avoid identifiable student or family information.':'Your data is saved in this browser.';
     }
     function moduleMoney(value, currency = '') {
@@ -9515,8 +9517,16 @@
     var isWebVersion = /^https?:$/.test(location.protocol);
     var INSTALL_OFFERED_KEY = STORAGE_KEY + '-install-offered';
     function isInstalledApp() { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
-    var isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    var isMacSafari = !isAppleMobile && /Macintosh/.test(navigator.userAgent) && /Version\/[\d.]+.*Safari\//.test(navigator.userAgent);
+    function appleBrowserKind() {
+      var ua = navigator.userAgent;
+      if (/iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'mobile';
+      if (/Macintosh/.test(ua) && /Version\/[\d.]+.*Safari\//.test(ua)) return 'mac-safari';
+      return '';
+    }
+    var isAppleMobile = appleBrowserKind() === 'mobile';
+    var isMacSafari = appleBrowserKind() === 'mac-safari';
+    /* Apple's browsers delete a website's saved data after about a week without a visit. Home Screen and Dock apps are not affected. */
+    function isSafariTabAtRisk() { return /^https?:$/.test(location.protocol) && appleBrowserKind() !== '' && !isInstalledApp(); }
     if (isWebVersion) {
       var manifestLink = document.createElement('link');
       manifestLink.rel = 'manifest';

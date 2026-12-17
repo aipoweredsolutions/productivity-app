@@ -40,6 +40,7 @@ Don't use GitHub Pages or Vercel's Hobby plan for this. Their terms don't allow 
 
 - Data is stored in the browser on each device. Nothing is sent to the web host; it only serves the app files.
 - Each browser, the downloaded file and the web app keep separate data. On iPhone, iPad and Mac, the Home Screen or Dock app is also separate from Safari. Customers move data with **Back up JSON** and **Restore backup** (Settings → Data & backups).
+- On iPhone, iPad and Mac Safari, the browser can erase a website's data if it isn't opened for about a week. The Home Screen or Dock app isn't affected, so the web app shows Apple users a notice asking them to install it.
 - Settings → Data & backups → Sync between devices keeps one file in a cloud folder the customer already uses (Google Drive, Dropbox, OneDrive or iCloud Drive). No account or database is involved.
 
 ## Before launch
