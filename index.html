@@ -1918,9 +1918,23 @@
     .entity-actions > .button-primary, .entity-actions > .button-ghost,
     .section-actions > .button-primary, .section-actions > .button-ghost { white-space: nowrap; }
     .form-row.button-wrap-row > .button-primary, .form-row.button-wrap-row > .button-ghost { white-space: nowrap; flex-shrink: 0; }
+    /* Cards with long names on narrow screens: status pills and buttons move under the name instead of overflowing */
+    .project-head, .project-head > div:last-child, .goal-card .goal-top, .overdue-row { flex-wrap: wrap; }
+    .overdue-row > .button-ghost { white-space: nowrap; }
+    .journal-card .pill { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+    @media (min-width: 721px) and (max-width: 1000px) { #projectGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     /* Forms inside half-width cards get fewer columns, so fields and buttons aren't squeezed into quarters */
     @media (min-width: 901px) { .module-grid .module-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (min-width: 601px) and (max-width: 900px) { .module-grid .module-form { grid-template-columns: minmax(0, 1fr); } }
+    @media (min-width: 601px) and (max-width: 720px) { .module-grid .module-form { grid-template-columns: minmax(0, 1fr); } }
+    /* Tablet widths with the sidebar showing: module cards and quick actions use the full width */
+    @media (min-width: 721px) and (max-width: 1000px) { .module-grid, .module-grid.three { grid-template-columns: minmax(0, 1fr); } }
+    @media (min-width: 721px) and (max-width: 900px) { .quick-actions { grid-template-columns: minmax(0, 1fr); } }
+    @media (min-width: 901px) and (max-width: 1000px) { .module-form { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 921px) { .calendar-shell { grid-template-columns: minmax(0, 1.4fr) minmax(230px, .6fr); } }
+    /* Card headings, list rows and setting menus give way instead of pushing past the card edge */
+    .card-title { flex-wrap: wrap; }
+    .module-breakdown-row { grid-template-columns: minmax(48px, 1fr) 3fr auto; }
+    .setting-row > select { min-width: 0; }
   </style>
 </head>
 <body>
