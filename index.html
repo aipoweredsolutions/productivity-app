@@ -2139,7 +2139,7 @@
       <section class="view finance-view" id="view-finances" data-view="finances" hidden>
         <h1 class="sr-only">Finances</h1>
         <div class="section-heading"><div><div class="eyebrow">Your money, your choices</div><h2>Finances</h2><p>A private, manual-first view of income, spending, savings, and plans.</p></div><div class="section-actions"><button class="button-ghost" type="button" data-action="finance-export-csv">Export CSV</button><button class="button-ghost" type="button" data-action="export-pdf" data-pdf-report="finances">Export PDF</button></div></div>
-        <div class="module-hero"><h2>Make your money more intentional.</h2><p>Every amount here is entered by you and stays in this browser. No bank connections, automatic imports, or financial advice.</p></div>
+        <div class="module-hero"><h2>Make your money more intentional.</h2><p>Every amount here is entered by you. No bank connections, automatic imports, or financial advice.</p></div>
         <nav class="module-tabs" aria-label="Finance sections"><button class="module-tab" data-module-tab="finances" data-module-section="dashboard" aria-pressed="true">Overview</button><button class="module-tab" data-module-tab="finances" data-module-section="transactions" aria-pressed="false">Transactions</button><button class="module-tab" data-module-tab="finances" data-module-section="budgets" aria-pressed="false">Budgets</button><button class="module-tab" data-module-tab="finances" data-module-section="savings" aria-pressed="false">Savings</button><button class="module-tab" data-module-tab="finances" data-module-section="debts" aria-pressed="false">Debts</button><button class="module-tab" data-module-tab="finances" data-module-section="planning" aria-pressed="false">Planning &amp; net worth</button><button class="module-tab" data-module-tab="finances" data-module-section="bills" aria-pressed="false">Bills</button><button class="module-tab" data-module-tab="finances" data-module-section="reports" aria-pressed="false">Reports</button></nav>
         <section class="module-panel" data-module-panel="finances" data-module-section="dashboard">
           <div class="module-grid three" id="financeStats"></div>
@@ -2248,7 +2248,7 @@
       <!-- Analytics -->
       <section class="view" id="view-analytics" data-view="analytics" hidden>
         <h1 class="sr-only">Analytics</h1>
-        <div class="section-heading"><div><div class="eyebrow">Patterns worth noticing</div><h2>Analytics</h2><p>Choose any month to revisit your records across years. Your history stays on this device.</p></div><div class="section-actions"><button class="button-ghost" data-action="export-pdf" data-pdf-report="analytics">⇩ Export PDF</button><button class="button-ghost" data-action="export-report">Export tasks CSV</button></div></div>
+        <div class="section-heading"><div><div class="eyebrow">Patterns worth noticing</div><h2>Analytics</h2><p>Choose any month to revisit your records across years.</p></div><div class="section-actions"><button class="button-ghost" data-action="export-pdf" data-pdf-report="analytics">⇩ Export PDF</button><button class="button-ghost" data-action="export-report">Export tasks CSV</button></div></div>
         <div class="section-actions" style="justify-content:flex-start;margin:0 0 16px"><label for="analyticsPeriod" class="muted">Review month</label><button class="button-ghost" type="button" data-action="analytics-prev" aria-label="Previous month">‹</button><input id="analyticsPeriod" class="select" type="month" aria-label="Choose analytics month"><button class="button-ghost" type="button" data-action="analytics-next" aria-label="Next month">›</button><button class="button-ghost" type="button" data-action="analytics-current">This month</button></div>
         <div class="analytics-summary" id="analyticsSummary"></div><div class="view-grid two"><article class="card card-pad"><div class="card-title"><div><h3>Productivity trend</h3><p id="productivityTrendLabel">Daily scores for the selected month</p></div><span class="pill gray">Monthly history</span></div><canvas class="chart" id="productivityChart" height="230" aria-label="Productivity trend chart"></canvas></article><article class="card card-pad"><div class="card-title"><div><h3>Scheduled time</h3><p>Durations recorded on calendar events in the selected month</p></div></div><canvas class="chart" id="timeChart" height="230" aria-label="Scheduled time by event type"></canvas></article><article class="card card-pad"><div class="card-title"><div><h3>Achievements</h3><p>Celebrate the evidence of effort</p></div></div><div class="view-grid four" id="achievementGrid"></div></article><article class="card card-pad"><div class="card-title"><div><h3>Weekly review</h3><p>A simple reset for a better next week</p></div><button class="button-gold" data-action="weekly-review">Begin review</button></div><div class="timeline"><div class="timeline-item"><span class="timeline-time">01</span><span class="timeline-marker"></span><div class="timeline-copy"><strong>What moved forward?</strong><small>Review completed tasks and meaningful progress.</small></div></div><div class="timeline-item"><span class="timeline-time">02</span><span class="timeline-marker"></span><div class="timeline-copy"><strong>What needs release?</strong><small>Close loops and choose what to carry forward.</small></div></div><div class="timeline-item"><span class="timeline-time">03</span><span class="timeline-marker"></span><div class="timeline-copy"><strong>What will make next week lighter?</strong><small>Pick three priorities and protect the space.</small></div></div></div></article></div>
         <div class="analytics-comparison-grid">
@@ -2301,7 +2301,7 @@
       <!-- Settings -->
       <section class="view" id="view-settings" data-view="settings" hidden>
         <h1 class="sr-only">Settings</h1>
-        <div class="section-heading"><div><div class="eyebrow">Make it yours</div><h2>Settings</h2><p>Preferences stay on this device and never leave your workspace.</p></div><div class="section-actions"></div></div>
+        <div class="section-heading"><div><div class="eyebrow">Make it yours</div><h2>Settings</h2><p>Try any setting. Changes last until you close the browser.</p></div><div class="section-actions"></div></div>
         <div class="settings-grid">
           <article class="card settings-nav">
             <button class="settings-tab active" type="button" data-settings-tab="appearance"><span data-icon="moon" aria-hidden="true"></span>Appearance</button>
@@ -3538,6 +3538,7 @@
         data.savedAt = new Date().toISOString();
         pendingDataSnapshot = JSON.stringify(data);
         scoringHabitsCache = null;
+        tasksByProgressDateCache = null;
         analyticsAllYearsCache.clear();
         dashboardYearSnapshotCache.clear();
         if(currentView==='analytics'&&document.getElementById('analyticsAllYears')?.open)renderAnalyticsAllYears();
@@ -3862,6 +3863,22 @@
       setTimeout(() => { scoringHabitsCache = null; }, 0);
       return scoringHabitsCache;
     }
+    /* Tasks grouped by the day they count towards in the daily score: the completion day for done tasks,
+       otherwise the due day. Built once per screen update; saving clears it. */
+    var tasksByProgressDateCache = null;
+    function getTasksByProgressDate() {
+      if (tasksByProgressDateCache && tasksByProgressDateCache.tasks === data.tasks && tasksByProgressDateCache.count === data.tasks.length) return tasksByProgressDateCache.map;
+      const map = new Map();
+      data.tasks.forEach(task => {
+        const day = task.done ? (normalizeISODate(task.completedAt, '') || task.due) : task.due;
+        if (!day) return;
+        const list = map.get(day);
+        if (list) list.push(task); else map.set(day, [task]);
+      });
+      tasksByProgressDateCache = { tasks:data.tasks, count:data.tasks.length, map };
+      setTimeout(() => { tasksByProgressDateCache = null; }, 0);
+      return map;
+    }
     function getTodayProgress(date = TODAY()) {
       const progressDate = normalizeISODate(date, TODAY());
       const dateValue = new Date(progressDate + 'T12:00:00');
@@ -3869,13 +3886,13 @@
       const weekEndDate = getStartOfWeek(dateValue);
       weekEndDate.setDate(weekEndDate.getDate() + 7);
       const weekEnd = toISODate(weekEndDate);
-      const tasks = data.tasks.filter(task => {
+      const tasks = progressDate === TODAY() ? data.tasks.filter(task => {
         if (task.done) {
           const completedAt = normalizeISODate(task.completedAt, '');
           return completedAt ? completedAt === progressDate : task.due === progressDate;
         }
-        return progressDate === TODAY() ? Boolean(task.due && task.due <= progressDate) : task.due === progressDate;
-      });
+        return Boolean(task.due && task.due <= progressDate);
+      }) : (getTasksByProgressDate().get(progressDate) || []);
       const habits = getScoringHabits();
       const dailyHabits = habits.filter(habit => getHabitFrequencyMode(habit) !== 'weekly-target' && isHabitScheduledForDate(habit, dateValue));
       const weeklyHabits = habits.filter(habit => getHabitFrequencyMode(habit) === 'weekly-target' && habit.startDate <= progressDate).map(habit => {
@@ -4753,14 +4770,15 @@
     function applySpellingPreference() {
       const isUK = data.settings.spelling === 'UK';
       const replacements = isUK
-        ? [['color','colour'],['energized','energised'],['personalize','personalise'],['favorite','favourite'],['organize','organise'],['center','centre']]
-        : [['colour','color'],['energised','energized'],['personalise','personalize'],['favourite','favorite'],['organise','organize'],['centre','center']];
+        ? [['color','colour'],['recolor','recolour'],['energized','energised'],['personalize','personalise'],['favorite','favourite'],['organize','organise'],['center','centre']]
+        : [['colour','color'],['recolour','recolor'],['energised','energized'],['personalise','personalize'],['favourite','favorite'],['organise','organize'],['centre','center']];
       const excluded = '.task-list,.timeline,.journal-card,.vision-board-grid,.habit-card,.calendar-grid,.agenda,#dashboardHabits,#dashboardTasks,#upcomingTimeline,#moodTrackerCard,.module-card,.module-stat,.module-table,.module-chart,.module-breakdown,.task-name,.vision-area-panel';
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      const skipped = 'script,style,textarea,' + excluded;
+      const anyWord = new RegExp('\\b(' + replacements.map(pair => pair[0]).join('|') + ')\\b', 'i');
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
         acceptNode(node) {
-          if (!node.nodeValue || !node.nodeValue.trim() || node.parentElement.closest('script,style,textarea,input')) return NodeFilter.FILTER_REJECT;
-          if (node.parentElement.closest(excluded)) return NodeFilter.FILTER_REJECT;
-          return NodeFilter.FILTER_ACCEPT;
+          if (node.nodeType === Node.ELEMENT_NODE) return node.matches(skipped) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+          return node.nodeValue && anyWord.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
         }
       });
       const textNodes = [];
@@ -5304,6 +5322,7 @@
         plannedActivity:0
       }));
       if (done) {
+        const activeHabitsForMonths = data.habits.map(normalizeHabit).filter(habit => !habit.archived);
         months.forEach(month => {
           if (month.state === 'planned') return;
           const monthRange = getMonthRange(year, month.month);
@@ -5312,7 +5331,7 @@
             const completedDate = task.completedAt || task.due;
             return task.done && completedDate >= monthRange.start && completedDate < dateEnd;
           }).length;
-          const habitCheckIns = data.habits.map(normalizeHabit).filter(habit => !habit.archived)
+          const habitCheckIns = activeHabitsForMonths
             .reduce((sum, habit) => sum + habit.log.filter(date => date >= monthRange.start && date < dateEnd && date <= TODAY()).length, 0);
           const focusSessions = data.focusSessions.filter(session => session.date >= monthRange.start && session.date < dateEnd).length;
           month.activity = tasksDone + habitCheckIns + focusSessions;
@@ -8100,7 +8119,7 @@
         return;
       }
       if (action === 'clear-workspace') {
-        confirmAction('Clear the whole workspace?', 'This removes every task, note, entry and record on this device. Download a backup first if you might want them back.' + (typeof syncHandle !== 'undefined' && syncHandle ? ' Sync is on, so your other devices will be cleared too.' : ''), 'Clear workspace').then(ok => { if (ok) clearWorkspaceNow(); });
+        confirmAction('Clear the whole workspace?', 'This removes every task, note, entry and record in this demo.' + (typeof syncHandle !== 'undefined' && syncHandle ? ' Sync is on, so your other devices will be cleared too.' : ''), 'Clear workspace').then(ok => { if (ok) clearWorkspaceNow(); });
         return;
       }
       if (action === 'clear-workspace-confirmed') {
@@ -9662,6 +9681,24 @@
         return '<button class="command-item" data-command="' + esc(item[2]) + '"><span>' + iconSvg(item[0]) + '</span><span>' + esc(item[1]) + '</span><small>' + esc(item[3]) + '</small></button>';
       }).join('') || emptyState('⌕', 'Nothing found', 'Try a different word.');
     }
+    /* Command palette keyboard use: Enter runs the top result; the arrow keys move between results. */
+    function commandItems() { return Array.prototype.slice.call(document.querySelectorAll('#commandList [data-command]')); }
+    document.getElementById('commandInput').addEventListener('keydown', function (event) {
+      if (event.isComposing) return;
+      var items = commandItems();
+      if (!items.length) return;
+      if (event.key === 'Enter') { event.preventDefault(); items[0].click(); }
+      else if (event.key === 'ArrowDown') { event.preventDefault(); items[0].focus(); }
+    });
+    document.getElementById('commandList').addEventListener('keydown', function (event) {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      var items = commandItems();
+      var index = items.indexOf(document.activeElement);
+      if (index < 0) return;
+      event.preventDefault();
+      if (event.key === 'ArrowUp' && index === 0) { document.getElementById('commandInput').focus(); return; }
+      items[Math.max(0, Math.min(items.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1)))].focus();
+    });
 
     /* Actions added by this layer */
     var originalHandleAction = handleAction;

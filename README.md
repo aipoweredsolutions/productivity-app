@@ -26,7 +26,7 @@ Host this repository as a static website, for example on Cloudflare Pages or Net
 
 ## Updating
 
-The demo is built from the full app with the demo settings switched on. When the full app changes, rebuild the demo and replace `index.html` here.
+The demo is made from the full app in [productivity-standalone](https://github.com/aipoweredsolutions/productivity-standalone). When the full app changes, run `python3 tools/make-demo.py ../productivity-app/index.html` in that repository, then commit and push `index.html` here.
 
 ## License
 
