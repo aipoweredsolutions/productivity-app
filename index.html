@@ -2186,6 +2186,11 @@
       #view-wellbeing .module-stat,
       #view-wellbeing .module-card
     ) { background: #fff !important; box-shadow: none !important; } }
+    /* Phones: the closed menu no longer casts a shadow onto the left edge of the screen */
+    @media (max-width: 720px) {
+      .sidebar { transition: transform .25s ease, box-shadow .25s ease; }
+      .sidebar:not(.open) { box-shadow: none; }
+    }
 
     /* ===== Demo version ===== */
     .demo-banner { padding: 9px 34px; border-bottom: 1px solid color-mix(in srgb, var(--primary) 28%, var(--line)); background: var(--primary-soft); color: var(--primary-on-soft, var(--ink)); font-size: .875rem; line-height: 1.45; text-align: center; }
