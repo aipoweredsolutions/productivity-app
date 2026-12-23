@@ -2201,6 +2201,9 @@
     }
     /* Focus session: long task names made the task menu wider than the dialog on phones */
     #focusTaskInput { max-width: 100%; }
+    /* Touch screens: the running focus timer in the top bar is wide enough for its time again
+       (the 40 px touch size for icon buttons squeezed "24:55" into a 40 px box) */
+    @media (pointer: coarse) { .icon-button.focus-mini-timer { width: auto; min-width: 62px; } }
 
     /* ===== Demo version ===== */
     .demo-banner { padding: 9px 34px; border-bottom: 1px solid color-mix(in srgb, var(--primary) 28%, var(--line)); background: var(--primary-soft); color: var(--primary-on-soft, var(--ink)); font-size: .875rem; line-height: 1.45; text-align: center; }
