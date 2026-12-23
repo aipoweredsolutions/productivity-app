@@ -2204,6 +2204,51 @@
     /* Touch screens: the running focus timer in the top bar is wide enough for its time again
        (the 40 px touch size for icon buttons squeezed "24:55" into a 40 px box) */
     @media (pointer: coarse) { .icon-button.focus-mini-timer { width: auto; min-width: 62px; } }
+    /* Buttons with the hidden attribute stay hidden (their display style used to override it,
+       so the weekly review showed Back and Save to journal on every step) */
+    :is(.button-primary, .button-ghost, .icon-button)[hidden] { display: none !important; }
+    /* Dialog buttons move to a new line instead of squeezing their labels onto several lines */
+    .modal-foot { flex-wrap: wrap; }
+    .modal-foot > button { white-space: nowrap; }
+    /* Browser checkboxes and radio buttons use the theme colour instead of the browser's blue */
+    input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
+    /* Year at a glance on phones: the year buttons get their own row so the arrows no longer cover them */
+    @media (max-width: 560px) {
+      .dashboard-year-controls { flex-wrap: wrap; justify-content: flex-end; row-gap: 8px; }
+      .dashboard-year-controls .dashboard-year-quick { flex: 1 1 100%; }
+      .dashboard-year-controls .dashboard-year-quick button { flex: 1 1 0; min-width: 0; justify-content: center; flex-wrap: wrap; row-gap: 0; white-space: normal; text-align: center; }
+    }
+    /* Month calendar: each day starts at the top, so day numbers line up across a week.
+       On very narrow screens the item count moves under the day number instead of covering it. */
+    .calendar-day { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
+    .calendar-day-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 3px; }
+    .calendar-day-head > .calendar-count { float: none; margin-left: auto; }
+    /* Touch screens: day cells fit their column (a 40 px minimum made neighbouring days overlap on small phones) */
+    #calendarGrid .calendar-day { min-width: 0; }
+    /* Small phones: weekday names, day numbers and "+2 more" fit their day column */
+    @media (max-width: 420px) {
+      .calendar-grid .week-day { padding: 4px 0; letter-spacing: 0; font-size: .6875rem; }
+      .calendar-day .day-number { font-size: .8125rem; }
+      .calendar-day .calendar-count { font-size: .75rem; }
+      .calendar-more-word { display: none; }
+    }
+    /* Agenda: each day is as tall as its items (the 40 px touch size used to squash them) */
+    .calendar-agenda-days { grid-auto-rows: max-content; }
+    /* Tasks: when the list is narrower than the table needs (phones, tablets, small laptops),
+       each task is a card instead of a wide table cut off at the edge. Printing keeps the table. */
+    @media screen { #view-tasks .table-wrap { container: task-list / inline-size; } }
+    @container task-list (max-width: 859px) {
+      #view-tasks .table-wrap > table, #taskTable { display: block; width: 100%; }
+      #view-tasks .table-wrap > table > thead { display: none; }
+      #taskTable > tr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 6px; border-bottom: 1px solid var(--line); }
+      #taskTable > tr:last-child { border-bottom: 0; }
+      #taskTable > tr > td { display: block; padding: 0; border: 0; }
+      #taskTable > tr > td:first-child { flex: 1 1 100%; }
+      #taskTable > tr > td:nth-child(4) { display: inline-flex; align-items: center; gap: 6px; }
+      #taskTable > tr > td:nth-child(4) .cell-sub { margin: 0; }
+      #taskTable > tr > td:last-child { display: flex; gap: 6px; margin-left: auto; }
+      #taskTable .cell-main { min-width: 0; align-items: flex-start; }
+    }
 
     /* ===== Demo version ===== */
     .demo-banner { padding: 9px 34px; border-bottom: 1px solid color-mix(in srgb, var(--primary) 28%, var(--line)); background: var(--primary-soft); color: var(--primary-on-soft, var(--ink)); font-size: .875rem; line-height: 1.45; text-align: center; }
@@ -5943,7 +5988,7 @@
         const projectStatus = normalized.status || 'Planning';
         const projectBadge = normalized.progress >= 75 ? 'green' : normalized.progress >= 45 ? 'gold' : 'gray';
         const owner = normalized.owner || getUserName() || 'Unassigned';
-        return '<article class="card project-card"><div class="project-head"><div style="display:flex;gap:11px;align-items:center"><span class="project-mark">' + esc(normalized.icon) + '</span><div><h3>' + esc(normalized.name) + '</h3><p class="project-description">' + esc(normalized.description) + '</p></div></div><div style="display:flex;align-items:center;gap:8px"><span class="pill ' + projectBadge + '">' + esc(projectStatus) + '</span><button class="icon-button" type="button" data-edit-project="' + normalized.id + '" aria-label="Edit ' + esc(normalized.name) + '">✎</button><button class="icon-button" type="button" data-delete-project="' + normalized.id + '" aria-label="Delete ' + esc(normalized.name) + '">×</button></div></div><div class="project-meta"><span class="pill gray">Owner: ' + esc(owner) + '</span><span class="muted mono">Due ' + esc(normalized.due || 'TBD') + '</span></div><div class="progress-line"><div class="mini-progress"><span style="width:' + normalized.progress + '%"></span></div><b>' + normalized.progress + '%</b></div><div class="project-milestones">' + milestoneMarkup + '</div><div class="project-task-list">' + taskMarkup + '</div><div class="project-foot"><span>' + normalized.tasks + ' active tasks · due ' + esc(normalized.due || 'TBD') + '</span></div></article>';
+        return '<article class="card project-card"><div class="project-head"><div style="display:flex;gap:11px;align-items:center"><span class="project-mark">' + esc(normalized.icon) + '</span><div><h3>' + esc(normalized.name) + '</h3><p class="project-description">' + esc(normalized.description) + '</p></div></div><div style="display:flex;align-items:center;gap:8px"><span class="pill ' + projectBadge + '">' + esc(projectStatus) + '</span><button class="icon-button" type="button" data-edit-project="' + normalized.id + '" aria-label="Edit ' + esc(normalized.name) + '">✎</button><button class="icon-button" type="button" data-delete-project="' + normalized.id + '" aria-label="Delete ' + esc(normalized.name) + '">×</button></div></div><div class="project-meta"><span class="pill gray">Owner: ' + esc(owner) + '</span><span class="muted mono">Due ' + esc(normalized.due ? formatShort(normalized.due) : 'TBD') + '</span></div><div class="progress-line"><div class="mini-progress"><span style="width:' + normalized.progress + '%"></span></div><b>' + normalized.progress + '%</b></div><div class="project-milestones">' + milestoneMarkup + '</div><div class="project-task-list">' + taskMarkup + '</div><div class="project-foot"><span>' + normalized.tasks + (normalized.tasks === 1 ? ' active task' : ' active tasks') + ' · due ' + esc(normalized.due ? formatShort(normalized.due) : 'TBD') + '</span></div></article>';
       }).join('');
     }
     function renderGoals() {
@@ -6582,7 +6627,7 @@
       const renderDay=(day,number,muted=false)=> {
         const iso=toISODate(day),items=getCalendarItems(iso);
         const chips=items.slice(0,2).map(item=>'<span class="event-chip '+calendarItemClass(item)+'" title="'+esc(item.title)+'">'+esc(item.title)+'</span>').join('');
-        return '<button type="button" class="calendar-day '+(muted?'muted-day ':'')+(iso===TODAY()?'today ':'')+(iso===selectedDate?'selected':'')+'" data-date="'+iso+'" aria-label="'+esc(formatDate(day)+', '+items.length+' items')+'"><span class="day-number">'+number+'</span><span class="calendar-count" aria-hidden="true">'+items.length+'</span>'+chips+(items.length>2?'<span class="calendar-more">+'+(items.length-2)+' more</span>':'')+'</button>';
+        return '<button type="button" class="calendar-day '+(muted?'muted-day ':'')+(iso===TODAY()?'today ':'')+(iso===selectedDate?'selected':'')+'" data-date="'+iso+'" aria-label="'+esc(formatDate(day)+', '+items.length+' items')+'"><span class="calendar-day-head"><span class="day-number">'+number+'</span><span class="calendar-count" aria-hidden="true">'+items.length+'</span></span>'+chips+(items.length>2?'<span class="calendar-more">+'+(items.length-2)+'<span class="calendar-more-word"> more</span></span>':'')+'</button>';
       };
       const calendarGrid=document.getElementById('calendarGrid');
       calendarGrid.classList.toggle('is-week',calendarView==='week');
