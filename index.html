@@ -4,14 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#b04a77">
-  <meta name="description" content="Productivity Planner — your private, offline-first personal productivity workspace.">
+  <meta name="description" content="Try Productivity Planner free in your browser: tasks, projects, goals, habits, finances, wellbeing, notes and a vision board.">
   <meta name="application-name" content="Productivity Planner">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Planner">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b04a77'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='white' stroke-width='5'/%3E%3Cpath d='M32 19v13l9 6' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" type="image/svg+xml">
-  <title>Productivity Planner</title>
+  <title>Productivity Planner (demo)</title>
   <style>
     :root {
       --font-root: 16px;
@@ -1918,9 +1914,292 @@
     .entity-actions > .button-primary, .entity-actions > .button-ghost,
     .section-actions > .button-primary, .section-actions > .button-ghost { white-space: nowrap; }
     .form-row.button-wrap-row > .button-primary, .form-row.button-wrap-row > .button-ghost { white-space: nowrap; flex-shrink: 0; }
+    /* Cards with long names on narrow screens: status pills and buttons move under the name instead of overflowing */
+    .project-head, .project-head > div:last-child, .goal-card .goal-top, .overdue-row { flex-wrap: wrap; }
+    .overdue-row > .button-ghost { white-space: nowrap; }
+    .journal-card .pill { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+    @media (min-width: 721px) and (max-width: 1000px) { #projectGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     /* Forms inside half-width cards get fewer columns, so fields and buttons aren't squeezed into quarters */
     @media (min-width: 901px) { .module-grid .module-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (min-width: 601px) and (max-width: 900px) { .module-grid .module-form { grid-template-columns: minmax(0, 1fr); } }
+    @media (min-width: 601px) and (max-width: 720px) { .module-grid .module-form { grid-template-columns: minmax(0, 1fr); } }
+    /* Tablet widths with the sidebar showing: module cards and quick actions use the full width */
+    @media (min-width: 721px) and (max-width: 1000px) { .module-grid, .module-grid.three { grid-template-columns: minmax(0, 1fr); } }
+    @media (min-width: 721px) and (max-width: 900px) { .quick-actions { grid-template-columns: minmax(0, 1fr); } }
+    @media (min-width: 901px) and (max-width: 1000px) { .module-form { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 921px) { .calendar-shell { grid-template-columns: minmax(0, 1.4fr) minmax(230px, .6fr); } }
+    /* Card headings, list rows and setting menus give way instead of pushing past the card edge */
+    .card-title { flex-wrap: wrap; }
+    .module-breakdown-row { grid-template-columns: minmax(48px, 1fr) 3fr auto; }
+    .setting-row > select { min-width: 0; }
+
+    /* ===== Colour cards: light lime, light yellow, light lavender and light orange =====
+       Content cards in Goals, Projects, Habits, Notes, Journal, the Daily planner, Calendar (Day details), Finances and
+       Wellbeing take the four tones in turn. Overview and Analytics keep their own pastels. Settings, the task table and
+       the calendar month grid stay plain so busy content stays easy to read.
+       Only colours change, so sizes and spacing stay exactly the same. */
+    :root {
+      --tone-lime: #9fce45; --tone-yellow: #f1c84b; --tone-lavender: #a796e8; --tone-orange: #f4a261;
+      --tone-mix: 26%; --tone-fade: 50%; --tone-edge: 70%; --tone-border: 38%; --tone-chip: 42%; --tone-glow: 16%; --tone-glow-hover: 28%;
+    }
+    :root[data-theme="dark"] {
+      --tone-lime: #c2e47f; --tone-yellow: #f3d982; --tone-lavender: #c5b8f7; --tone-orange: #f6bd8f;
+      --tone-mix: 15%; --tone-fade: 45%; --tone-edge: 62%; --tone-border: 34%; --tone-chip: 26%;
+    }
+    :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ) {
+      --tone: var(--tone-lavender);
+      /* !important beats the plain-white card rule near the top of this file, as the Overview and Analytics pastels do */
+      background-color: color-mix(in srgb, var(--tone) var(--tone-mix), var(--card)) !important;
+      background-image: linear-gradient(160deg, transparent 25%, color-mix(in srgb, var(--card) var(--tone-fade), transparent) 100%) !important;
+      border-color: color-mix(in srgb, var(--tone) var(--tone-border), var(--line));
+      border-top-color: color-mix(in srgb, var(--tone) var(--tone-border), var(--line)) !important;
+      box-shadow: inset 0 3px 0 color-mix(in srgb, var(--tone) var(--tone-edge), var(--card)), 0 6px 18px color-mix(in srgb, var(--tone) var(--tone-glow), transparent);
+    }
+    :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ):nth-child(4n+1) { --tone: var(--tone-lime); }
+    :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ):nth-child(4n+2) { --tone: var(--tone-yellow); }
+    :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ):nth-child(4n+3) { --tone: var(--tone-lavender); }
+    :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ):nth-child(4n) { --tone: var(--tone-orange); }
+    :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card)
+    ):hover {
+      border-color: color-mix(in srgb, var(--tone) 48%, var(--line));
+      border-top-color: color-mix(in srgb, var(--tone) 48%, var(--line)) !important;
+      box-shadow: inset 0 3px 0 color-mix(in srgb, var(--tone) 82%, var(--card)), 0 12px 26px color-mix(in srgb, var(--tone) var(--tone-glow-hover), transparent);
+    }
+    :root[data-theme="dark"] :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ) {
+      box-shadow: inset 0 3px 0 color-mix(in srgb, var(--tone) var(--tone-edge), var(--card)), 0 6px 18px rgba(0, 0, 0, .16);
+    }
+    :root[data-theme="dark"] :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card)
+    ):hover {
+      box-shadow: inset 0 3px 0 color-mix(in srgb, var(--tone) 80%, var(--card)), 0 10px 24px rgba(0, 0, 0, .24);
+    }
+    /* Icon tiles, dates and goal progress tracks pick up their card's tone */
+    :is(#view-habits #habitGrid > .habit-card, #view-projects #projectGrid > .project-card) :is(.habit-icon, .project-mark) {
+      color: color-mix(in srgb, var(--tone) 26%, var(--ink));
+      background: color-mix(in srgb, var(--tone) var(--tone-chip), var(--card));
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 40%, transparent);
+    }
+    :is(#view-notes #noteGrid > .card, #view-journal #journalGrid > .card) time { color: color-mix(in srgb, var(--tone) 40%, var(--ink)); }
+    #view-goals #goalGrid > .goal-card .goal-progress .mini-progress { background: color-mix(in srgb, var(--tone) 34%, var(--line)); }
+    /* Links, overdue labels and dates stay readable (4.5:1) on every tone, accent and theme */
+    :root[data-theme="light"] :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ) .text-link { color: color-mix(in srgb, var(--primary) 80%, #000); }
+    :root[data-theme="dark"] :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ) .text-link { color: color-mix(in srgb, var(--primary) 74%, #fff); }
+    :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ) .text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    :root[data-theme="light"] :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ) .module-alert { color: color-mix(in srgb, var(--danger-text) 84%, #000) !important; }
+    :root[data-theme="dark"] :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ) .module-alert { color: color-mix(in srgb, var(--danger-text) 76%, #fff) !important; }
+    @media print { :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ) { background: #fff !important; box-shadow: none !important; } }
+
+    /* ===== Demo version ===== */
+    .demo-banner { padding: 9px 34px; border-bottom: 1px solid color-mix(in srgb, var(--primary) 28%, var(--line)); background: var(--primary-soft); color: var(--primary-on-soft, var(--ink)); font-size: .875rem; line-height: 1.45; text-align: center; }
+    .demo-banner p { margin: 0; }
+    .demo-banner a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+    .demo-link { color: var(--primary-on-soft, var(--primary)); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+    a.button-primary, a.button-ghost { text-decoration: none; white-space: nowrap; }
+    .demo-banner a:focus-visible, .demo-link:focus-visible, a.button-primary:focus-visible, a.button-ghost:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+    .demo-toast > span[aria-hidden] { color: var(--primary); }
+    .demo-toast button { flex-shrink: 0; white-space: nowrap; color: var(--primary-on-soft, var(--primary)); font-weight: 700; }
+    /* Sync is part of the full app */
+    .sync-row, [data-action="sync-chip"] { display: none !important; }
+    @media (max-width: 720px) { .demo-banner { padding: 8px 16px; font-size: .8125rem; } }
+    @media print { .demo-banner { display: none !important; } }
   </style>
 </head>
 <body>
@@ -1969,11 +2248,12 @@
         </button>
         <button class="nav-item" data-nav="settings"><span class="nav-icon"></span>Settings</button>
         <button class="sync-chip" id="syncChip" type="button" data-action="sync-chip" hidden><span class="sync-dot" aria-hidden="true"></span><span id="syncChipText">Sync</span></button>
-        <div class="sidebar-meta"><span>Local-first · v<span id="sidebarAppVersion">1.2</span></span><span id="saveStatus">Saved</span></div>
+        <div class="sidebar-meta"><span>Demo · v<span id="sidebarAppVersion">1.2</span></span><span id="saveStatus">Saved</span></div>
       </div>
     </aside>
 
     <main class="main">
+      <div class="demo-banner" role="region" aria-label="Demo notice"><p><strong>This is a demo.</strong> Your data clears when you close the browser. For the full experience, <a href="https://www.etsy.com/listing/4620010933/life-productivity-planner-adhd-friendly" target="_blank" rel="noopener">purchase the app on Etsy<span class="sr-only"> (opens in a new tab)</span></a>.</p></div>
       <!-- Top command bar -->
       <header class="topbar">
         <button class="icon-button mobile-menu" id="mobileMenu" aria-label="Open navigation" data-icon="menu"></button>
@@ -2114,7 +2394,7 @@
       <section class="view finance-view" id="view-finances" data-view="finances" hidden>
         <h1 class="sr-only">Finances</h1>
         <div class="section-heading"><div><div class="eyebrow">Your money, your choices</div><h2>Finances</h2><p>A private, manual-first view of income, spending, savings, and plans.</p></div><div class="section-actions"><button class="button-ghost" type="button" data-action="finance-export-csv">Export CSV</button><button class="button-ghost" type="button" data-action="export-pdf" data-pdf-report="finances">Export PDF</button></div></div>
-        <div class="module-hero"><h2>Make your money more intentional.</h2><p>Every amount here is entered by you and stays in this browser. No bank connections, automatic imports, or financial advice.</p></div>
+        <div class="module-hero"><h2>Make your money more intentional.</h2><p>Every amount here is entered by you. No bank connections, automatic imports, or financial advice.</p></div>
         <nav class="module-tabs" aria-label="Finance sections"><button class="module-tab" data-module-tab="finances" data-module-section="dashboard" aria-pressed="true">Overview</button><button class="module-tab" data-module-tab="finances" data-module-section="transactions" aria-pressed="false">Transactions</button><button class="module-tab" data-module-tab="finances" data-module-section="budgets" aria-pressed="false">Budgets</button><button class="module-tab" data-module-tab="finances" data-module-section="savings" aria-pressed="false">Savings</button><button class="module-tab" data-module-tab="finances" data-module-section="debts" aria-pressed="false">Debts</button><button class="module-tab" data-module-tab="finances" data-module-section="planning" aria-pressed="false">Planning &amp; net worth</button><button class="module-tab" data-module-tab="finances" data-module-section="bills" aria-pressed="false">Bills</button><button class="module-tab" data-module-tab="finances" data-module-section="reports" aria-pressed="false">Reports</button></nav>
         <section class="module-panel" data-module-panel="finances" data-module-section="dashboard">
           <div class="module-grid three" id="financeStats"></div>
@@ -2223,7 +2503,7 @@
       <!-- Analytics -->
       <section class="view" id="view-analytics" data-view="analytics" hidden>
         <h1 class="sr-only">Analytics</h1>
-        <div class="section-heading"><div><div class="eyebrow">Patterns worth noticing</div><h2>Analytics</h2><p>Choose any month to revisit your records across years. Your history stays on this device.</p></div><div class="section-actions"><button class="button-ghost" data-action="export-pdf" data-pdf-report="analytics">⇩ Export PDF</button><button class="button-ghost" data-action="export-report">Export tasks CSV</button></div></div>
+        <div class="section-heading"><div><div class="eyebrow">Patterns worth noticing</div><h2>Analytics</h2><p>Choose any month to revisit your records across years.</p></div><div class="section-actions"><button class="button-ghost" data-action="export-pdf" data-pdf-report="analytics">⇩ Export PDF</button><button class="button-ghost" data-action="export-report">Export tasks CSV</button></div></div>
         <div class="section-actions" style="justify-content:flex-start;margin:0 0 16px"><label for="analyticsPeriod" class="muted">Review month</label><button class="button-ghost" type="button" data-action="analytics-prev" aria-label="Previous month">‹</button><input id="analyticsPeriod" class="select" type="month" aria-label="Choose analytics month"><button class="button-ghost" type="button" data-action="analytics-next" aria-label="Next month">›</button><button class="button-ghost" type="button" data-action="analytics-current">This month</button></div>
         <div class="analytics-summary" id="analyticsSummary"></div><div class="view-grid two"><article class="card card-pad"><div class="card-title"><div><h3>Productivity trend</h3><p id="productivityTrendLabel">Daily scores for the selected month</p></div><span class="pill gray">Monthly history</span></div><canvas class="chart" id="productivityChart" height="230" aria-label="Productivity trend chart"></canvas></article><article class="card card-pad"><div class="card-title"><div><h3>Scheduled time</h3><p>Durations recorded on calendar events in the selected month</p></div></div><canvas class="chart" id="timeChart" height="230" aria-label="Scheduled time by event type"></canvas></article><article class="card card-pad"><div class="card-title"><div><h3>Achievements</h3><p>Celebrate the evidence of effort</p></div></div><div class="view-grid four" id="achievementGrid"></div></article><article class="card card-pad"><div class="card-title"><div><h3>Weekly review</h3><p>A simple reset for a better next week</p></div><button class="button-gold" data-action="weekly-review">Begin review</button></div><div class="timeline"><div class="timeline-item"><span class="timeline-time">01</span><span class="timeline-marker"></span><div class="timeline-copy"><strong>What moved forward?</strong><small>Review completed tasks and meaningful progress.</small></div></div><div class="timeline-item"><span class="timeline-time">02</span><span class="timeline-marker"></span><div class="timeline-copy"><strong>What needs release?</strong><small>Close loops and choose what to carry forward.</small></div></div><div class="timeline-item"><span class="timeline-time">03</span><span class="timeline-marker"></span><div class="timeline-copy"><strong>What will make next week lighter?</strong><small>Pick three priorities and protect the space.</small></div></div></div></article></div>
         <div class="analytics-comparison-grid">
@@ -2276,7 +2556,7 @@
       <!-- Settings -->
       <section class="view" id="view-settings" data-view="settings" hidden>
         <h1 class="sr-only">Settings</h1>
-        <div class="section-heading"><div><div class="eyebrow">Make it yours</div><h2>Settings</h2><p>Preferences stay on this device and never leave your workspace.</p></div><div class="section-actions"></div></div>
+        <div class="section-heading"><div><div class="eyebrow">Make it yours</div><h2>Settings</h2><p>Try any setting. Changes last until you close the browser.</p></div><div class="section-actions"></div></div>
         <div class="settings-grid">
           <article class="card settings-nav">
             <button class="settings-tab active" type="button" data-settings-tab="appearance"><span data-icon="moon" aria-hidden="true"></span>Appearance</button>
@@ -2328,17 +2608,17 @@
 
           <article class="card card-pad" data-settings-panel="data" hidden>
             <div class="card-title"><div><h3>Data &amp; backups</h3><p>Keep your workspace safe and private.</p></div></div>
-            <div class="setting-row"><div><h4>Data safety</h4><p id="dataSummary">Your workspace is stored locally in this browser.</p><p id="localRecoveryStatus" class="muted">Preparing an on-device recovery copy…</p><p id="lastBackupLabel" class="muted"></p><p class="muted">Browser storage stays on this device. Use Back up JSON (or the download icon in the top bar) to save a copy regularly; clearing site data can erase both local copies.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="button-ghost" type="button" data-action="export-json">Back up JSON</button><button class="button-ghost" type="button" data-action="import-json">Restore JSON</button><button class="button-ghost" type="button" data-action="export-pdf">Export PDF</button></div></div>
-            <div class="setting-row sync-row" style="align-items:flex-start"><div><h4>Sync between devices</h4><p>No account or database. Your workspace is kept in one file inside a cloud folder you already use (Google Drive, Dropbox, OneDrive or iCloud Drive). Each device reads and updates that file.</p><p id="syncStatus" class="muted">Not set up on this device.</p><ol class="sync-steps" id="syncSteps"></ol></div><div class="sync-actions" id="syncActions"></div><input id="syncFileInput" type="file" accept=".json,application/json" hidden></div><div class="setting-row"><div><h4>Calendar file</h4><p>Export appointments as an .ics file for Google Calendar, Outlook or Apple Calendar.</p></div><button class="button-ghost" type="button" data-action="export-ics">Export .ics</button></div><div class="setting-row"><div><h4>Fresh start</h4><p>Clear this device's workspace and begin again.</p></div><button class="button-ghost" type="button" data-action="clear-workspace">Clear workspace</button></div>
+            <div class="setting-row"><div><h4>Data in this demo</h4><p id="dataSummary">Your changes are kept only until you close the browser.</p><p id="localRecoveryStatus" class="muted" hidden></p><p id="lastBackupLabel" class="muted" hidden></p><p class="muted">Backups, restore and sync between devices come with the <a class="demo-link" href="https://www.etsy.com/listing/4620010933/life-productivity-planner-adhd-friendly" target="_blank" rel="noopener">full app on Etsy<span class="sr-only"> (opens in a new tab)</span></a>.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="button-ghost" type="button" data-action="export-json">Back up JSON</button><button class="button-ghost" type="button" data-action="import-json">Restore JSON</button><button class="button-ghost" type="button" data-action="export-pdf">Export PDF</button></div></div>
+            <div class="setting-row sync-row" style="align-items:flex-start"><div><h4>Sync between devices</h4><p>No account or database. Your workspace is kept in one file inside a cloud folder you already use (Google Drive, Dropbox, OneDrive or iCloud Drive). Each device reads and updates that file.</p><p id="syncStatus" class="muted">Not set up on this device.</p><ol class="sync-steps" id="syncSteps"></ol></div><div class="sync-actions" id="syncActions"></div><input id="syncFileInput" type="file" accept=".json,application/json" hidden></div><div class="setting-row"><div><h4>Sync between devices</h4><p>In the full app, you can share your planner between devices with a sync file kept in a cloud folder you already use. Sync is turned off in this demo.</p></div><a class="button-ghost" href="https://www.etsy.com/listing/4620010933/life-productivity-planner-adhd-friendly" target="_blank" rel="noopener">See the full app<span class="sr-only"> on Etsy (opens in a new tab)</span></a></div><div class="setting-row"><div><h4>Calendar file</h4><p>Export appointments as an .ics file for Google Calendar, Outlook or Apple Calendar.</p></div><button class="button-ghost" type="button" data-action="export-ics">Export .ics</button></div><div class="setting-row"><div><h4>Fresh start</h4><p>Clear this device's workspace and begin again.</p></div><button class="button-ghost" type="button" data-action="clear-workspace">Clear workspace</button></div>
           </article>
           <article class="card card-pad" data-settings-panel="about" hidden>
             <div class="card-title"><div><h3>About &amp; help</h3><p>Simple tips to keep your private workspace safe and useful.</p></div></div>
             <div class="setting-row"><div><h4>Version</h4><p>Productivity Planner</p></div><strong id="aboutAppVersion">1.2</strong></div>
-            <div class="setting-row"><div><h4>Back up</h4><p>Use the download icon in the top bar or Back up JSON, and keep the downloaded file somewhere safe. Back up regularly, especially before changing devices.</p></div></div>
-            <div class="setting-row"><div><h4>Restore</h4><p>Choose “Restore JSON” in Data &amp; backups and select a backup file. Restoring replaces the current workspace, so export a fresh backup first.</p></div><button class="button-ghost" type="button" data-action="import-json">Restore backup</button></div>
-            <div class="setting-row" id="installRow"><div><h4 id="installTitle">Install tips</h4><p id="installTipsText">This app works fully offline once the file is saved on your device. Open it in your browser. Bookmark it for quick access. Your data is stored in this browser, so back up regularly with Back up JSON.</p></div><div id="installAppAction"></div></div>
+            <div class="setting-row"><div><h4>Back up</h4><p>In the full app, use the download icon in the top bar or Back up JSON to save a copy of your planner. Backups are turned off in this demo.</p></div></div>
+            <div class="setting-row"><div><h4>Restore</h4><p>In the full app, choose Restore JSON in Data &amp; backups to bring back a saved copy. Restore is turned off in this demo.</p></div></div>
+            <div class="setting-row" id="fullAppRow"><div><h4>Get the full app</h4><p>This is the demo. The full app keeps your data saved on your device, works offline, and includes backups, restore and sync between devices.</p></div><div><a class="button-primary" href="https://www.etsy.com/listing/4620010933/life-productivity-planner-adhd-friendly" target="_blank" rel="noopener">Buy on Etsy<span class="sr-only"> (opens in a new tab)</span></a></div></div>
             <div class="setting-row"><div><h4>License</h4><p>For personal use only. No redistribution, resale, or repackaging.</p></div></div>
-            <div class="setting-row"><div><h4>Support</h4><p>Need help? Send a message through your Etsy order page.</p></div></div>
+            <div class="setting-row"><div><h4>Questions?</h4><p>Message the shop on <a class="demo-link" href="https://www.etsy.com/listing/4620010933/life-productivity-planner-adhd-friendly" target="_blank" rel="noopener">Etsy<span class="sr-only"> (opens in a new tab)</span></a>.</p></div></div>
           </article>
         </div>
       </section>
@@ -2356,7 +2636,7 @@
   <dialog id="welcomeModal" aria-labelledby="welcomeTitle">
     <form id="welcomeForm">
       <div class="modal-head"><h2 id="welcomeTitle">Make this workspace yours</h2></div>
-      <div class="modal-body"><p>Welcome! Everything you add stays private in this browser. You can start with an empty workspace or explore with example data first.</p><fieldset class="welcome-start"><legend>How would you like to start?</legend><label><input type="radio" name="start" value="blank" checked> <span><strong>Start fresh</strong><small>An empty workspace, ready for your own plans.</small></span></label><label><input type="radio" name="start" value="sample"> <span><strong>Explore with examples</strong><small>A fictional teacher's week. Clear it any time from the banner or Settings.</small></span></label></fieldset><div class="form-grid">
+      <div class="modal-body"><p>Welcome to the demo! Try anything you like. Your changes clear when you close the browser.</p><fieldset class="welcome-start"><legend>How would you like to start?</legend><label><input type="radio" name="start" value="blank"> <span><strong>Start fresh</strong><small>An empty workspace, ready for your own plans.</small></span></label><label><input type="radio" name="start" value="sample" checked> <span><strong>Explore with examples</strong><small>A fictional teacher's week. Clear it any time from the banner or Settings.</small></span></label></fieldset><div class="form-grid">
         <div class="form-field full"><label for="welcomeName">Your name</label><input id="welcomeName" name="name" maxlength="40" autocomplete="given-name" placeholder="Your name"></div>
         <div class="form-field full"><label for="welcomeAccent">Accent colour</label><select id="welcomeAccent" name="accent"><option value="green">Sage</option><option value="glacier">Glacier</option><option value="turquoise">Turquoise</option><option value="plum">Plum</option><option value="rose">Rosé burgundy</option><option value="lavender">Lavender</option><option value="light-mint">Light mint</option><option value="light-pink" selected>Light pink</option></select></div>
         <div class="form-field full"><label for="welcomeCurrency">Currency</label><select id="welcomeCurrency" name="currency"><option value="KES">KES · Kenyan shilling</option><option value="NGN">NGN · Nigerian naira</option><option value="GHS">GHS · Ghanaian cedi</option><option value="UGX">UGX · Ugandan shilling</option><option value="TZS">TZS · Tanzanian shilling</option><option value="ZAR">ZAR · South African rand</option><option value="EGP">EGP · Egyptian pound</option><option value="USD">USD · US dollar</option><option value="CAD">CAD · Canadian dollar</option><option value="AUD">AUD · Australian dollar</option><option value="NZD">NZD · New Zealand dollar</option><option value="EUR">EUR · Euro</option><option value="GBP">GBP · British pound</option><option value="INR">INR · Indian rupee</option><option value="JPY">JPY · Japanese yen</option><option value="CNY">CNY · Chinese yuan</option><option value="BRL">BRL · Brazilian real</option><option value="CHF">CHF · Swiss franc</option><option value="SGD">SGD · Singapore dollar</option><option value="AED">AED · UAE dirham</option></select></div>
@@ -2508,21 +2788,21 @@
     let firstRun = false;
     let storageAvailable = true;
     try {
-      if (localStorage.getItem('productivity-bundle-pro-v1') !== null && localStorage.getItem(STORAGE_KEY) === null) {
+      if (sessionStorage.getItem('productivity-bundle-pro-v1') !== null && sessionStorage.getItem(STORAGE_KEY) === null) {
         [
           ['productivity-bundle-pro-v1', STORAGE_KEY],
           ['productivity-bundle-pro-v1-recovery', RECOVERY_KEY],
           ['productivity-bundle-pro-v1-focus-timer', FOCUS_TIMER_STORAGE_KEY]
         ].forEach(([oldKey, newKey]) => {
-          const value = localStorage.getItem(oldKey);
-          if (value !== null && localStorage.getItem(newKey) === null) localStorage.setItem(newKey, value);
+          const value = sessionStorage.getItem(oldKey);
+          if (value !== null && sessionStorage.getItem(newKey) === null) sessionStorage.setItem(newKey, value);
         });
       }
     } catch (error) {
       storageAvailable = false;
       console.warn('Workspace migration copy failed:', error);
     }
-    try { firstRun = localStorage.getItem(STORAGE_KEY) === null; } catch (_) { storageAvailable = false; }
+    try { firstRun = sessionStorage.getItem(STORAGE_KEY) === null; } catch (_) { storageAvailable = false; }
     const browserSupportNotice = document.getElementById('browserSupportNotice');
     const supportsColorMix = window.CSS && typeof CSS.supports === 'function' && CSS.supports('color', 'color-mix(in srgb, red, blue)');
     if (browserSupportNotice) browserSupportNotice.hidden = Boolean(supportsColorMix && typeof HTMLDialogElement !== 'undefined');
@@ -2724,7 +3004,7 @@
     let pdfPrintHeading = null;
     function loadFocusTimer() {
       try {
-        const saved = JSON.parse(localStorage.getItem(FOCUS_TIMER_STORAGE_KEY) || 'null');
+        const saved = JSON.parse(sessionStorage.getItem(FOCUS_TIMER_STORAGE_KEY) || 'null');
         if (!saved || typeof saved !== 'object' || !saved.started) return { remaining:25 * 60, duration:25, taskId:'', endTime:null, interval:null, started:false, mode:'focus' };
         const duration = Math.max(1, Math.min(180, Number(saved.duration) || 25));
         const endTime = Number(saved.endTime) || null;
@@ -3487,7 +3767,7 @@
       if (!storageAvailable) return migrate(defaultData);
       let raw;
       try {
-        raw = localStorage.getItem(STORAGE_KEY);
+        raw = sessionStorage.getItem(STORAGE_KEY);
       } catch (_) {
         storageAvailable = false;
         localDataNeedsRecovery = true;
@@ -3502,7 +3782,7 @@
         return migrate(parsed, (parsed && parsed.settings && parsed.settings.userName) || '');
       } catch (error) {
         localDataNeedsRecovery = true;
-        try { localStorage.setItem(RECOVERY_KEY, raw); } catch (recoveryError) { console.warn('Recovery copy failed:', recoveryError); }
+        try { sessionStorage.setItem(RECOVERY_KEY, raw); } catch (recoveryError) { console.warn('Recovery copy failed:', recoveryError); }
         showRecoveryBanner('Your saved workspace could not be read. A recovery copy was stored locally and the original has not been changed.');
         console.warn('Workspace recovery mode:', error);
         return migrate(defaultData);
@@ -3513,6 +3793,7 @@
         data.savedAt = new Date().toISOString();
         pendingDataSnapshot = JSON.stringify(data);
         scoringHabitsCache = null;
+        tasksByProgressDateCache = null;
         analyticsAllYearsCache.clear();
         dashboardYearSnapshotCache.clear();
         if(currentView==='analytics'&&document.getElementById('analyticsAllYears')?.open)renderAnalyticsAllYears();
@@ -3535,7 +3816,7 @@
       dataSaveTimer=null;
       let saved=false;
       try {
-        localStorage.setItem(STORAGE_KEY,snapshot);
+        sessionStorage.setItem(STORAGE_KEY,snapshot);
         storageAvailable=true;
         localDataNeedsRecovery=false;
         const status=document.getElementById('saveStatus');
@@ -3546,13 +3827,14 @@
         const status=document.getElementById('saveStatus');
         if(status)status.textContent='Session only';
         updateStorageRiskNotice();
-        console.warn('Workspace localStorage write failed:',error);
+        console.warn('Workspace sessionStorage write failed:',error);
         showToast('Could not save workspace', 'Your changes are only in this page session. Export a JSON backup before closing.', 'red');
       }
       if(saved){saveIndexedBackup(snapshot);queueSyncWrite();}
       return saved;
     }
     function openLocalBackupDatabase() {
+      return Promise.reject(new Error('The demo keeps nothing on this device.'));
       return new Promise((resolve, reject) => {
         if (!('indexedDB' in window)) {
           reject(new Error('IndexedDB is unavailable in this browser.'));
@@ -3567,6 +3849,7 @@
       });
     }
     function saveIndexedBackup(snapshot) {
+      return;
       pendingIndexedBackupSnapshot=snapshot;
       if(indexedBackupTimer)return;
       const delay=Math.max(0,3000-(Date.now()-lastIndexedBackupWriteAt));
@@ -3598,6 +3881,7 @@
       });
     }
     async function refreshIndexedBackupStatus() {
+      return;
       if (localDataNeedsRecovery) return;
       try {
         const database = await openLocalBackupDatabase();
@@ -3619,6 +3903,7 @@
       }
     }
     async function recoverIndexedBackup() {
+      return;
       if (!localDataNeedsRecovery) return;
       try {
         const database = await openLocalBackupDatabase();
@@ -3637,7 +3922,7 @@
         }
         data = migrate(JSON.parse(saved.snapshot));
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
           storageAvailable = true;
           localDataNeedsRecovery = false;
         } catch (error) {
@@ -3833,6 +4118,22 @@
       setTimeout(() => { scoringHabitsCache = null; }, 0);
       return scoringHabitsCache;
     }
+    /* Tasks grouped by the day they count towards in the daily score: the completion day for done tasks,
+       otherwise the due day. Built once per screen update; saving clears it. */
+    var tasksByProgressDateCache = null;
+    function getTasksByProgressDate() {
+      if (tasksByProgressDateCache && tasksByProgressDateCache.tasks === data.tasks && tasksByProgressDateCache.count === data.tasks.length) return tasksByProgressDateCache.map;
+      const map = new Map();
+      data.tasks.forEach(task => {
+        const day = task.done ? (normalizeISODate(task.completedAt, '') || task.due) : task.due;
+        if (!day) return;
+        const list = map.get(day);
+        if (list) list.push(task); else map.set(day, [task]);
+      });
+      tasksByProgressDateCache = { tasks:data.tasks, count:data.tasks.length, map };
+      setTimeout(() => { tasksByProgressDateCache = null; }, 0);
+      return map;
+    }
     function getTodayProgress(date = TODAY()) {
       const progressDate = normalizeISODate(date, TODAY());
       const dateValue = new Date(progressDate + 'T12:00:00');
@@ -3840,13 +4141,13 @@
       const weekEndDate = getStartOfWeek(dateValue);
       weekEndDate.setDate(weekEndDate.getDate() + 7);
       const weekEnd = toISODate(weekEndDate);
-      const tasks = data.tasks.filter(task => {
+      const tasks = progressDate === TODAY() ? data.tasks.filter(task => {
         if (task.done) {
           const completedAt = normalizeISODate(task.completedAt, '');
           return completedAt ? completedAt === progressDate : task.due === progressDate;
         }
-        return progressDate === TODAY() ? Boolean(task.due && task.due <= progressDate) : task.due === progressDate;
-      });
+        return Boolean(task.due && task.due <= progressDate);
+      }) : (getTasksByProgressDate().get(progressDate) || []);
       const habits = getScoringHabits();
       const dailyHabits = habits.filter(habit => getHabitFrequencyMode(habit) !== 'weekly-target' && isHabitScheduledForDate(habit, dateValue));
       const weeklyHabits = habits.filter(habit => getHabitFrequencyMode(habit) === 'weekly-target' && habit.startDate <= progressDate).map(habit => {
@@ -4032,7 +4333,7 @@
         miniTimer.textContent = formattedTime;
         miniTimer.setAttribute('aria-label', (focusTimer.mode === 'break' ? 'Break' : 'Focus') + ' timer ' + formattedTime + ', open timer');
       }
-      document.title = focusTimer.started ? formattedTime + ' · Productivity Planner' : 'Productivity Planner';
+      document.title = focusTimer.started ? formattedTime + ' · Productivity Planner (demo)' : 'Productivity Planner (demo)';
       const taskTitle = getFocusTaskTitle();
       const timerStatus = document.getElementById('focusTimerStatus');
       if (!timerStatus) return;
@@ -4048,8 +4349,8 @@
     }
     function persistFocusTimer() {
       try {
-        if (!focusTimer.started) localStorage.removeItem(FOCUS_TIMER_STORAGE_KEY);
-        else localStorage.setItem(FOCUS_TIMER_STORAGE_KEY, JSON.stringify({
+        if (!focusTimer.started) sessionStorage.removeItem(FOCUS_TIMER_STORAGE_KEY);
+        else sessionStorage.setItem(FOCUS_TIMER_STORAGE_KEY, JSON.stringify({
           endTime:focusTimer.endTime,
           duration:focusTimer.duration,
           taskId:focusTimer.taskId,
@@ -4624,7 +4925,7 @@
           : null;
         const backupDue = daysSinceBackup === null || daysSinceBackup >= 14;
         const snoozedUntil = data.settings.backupReminderSnoozedUntil || '';
-        backupReminder.hidden = itemCount < 20 || !backupDue || snoozedUntil > TODAY();
+        backupReminder.hidden = true;
         if (reminderText) {
           reminderText.textContent = daysSinceBackup === null
             ? 'You have ' + itemCount + ' items in this workspace. Download a backup to keep a copy outside this browser.'
@@ -4688,10 +4989,10 @@
     }
     function isStorageNoticeDismissed() {
       try {
-        const dismissedAt = Number(localStorage.getItem(STORAGE_NOTICE_DISMISSED_KEY));
+        const dismissedAt = Number(sessionStorage.getItem(STORAGE_NOTICE_DISMISSED_KEY));
         if (!Number.isFinite(dismissedAt) || dismissedAt <= 0) return false;
         if (Date.now() - dismissedAt < 30 * 86400000) return true;
-        localStorage.removeItem(STORAGE_NOTICE_DISMISSED_KEY);
+        sessionStorage.removeItem(STORAGE_NOTICE_DISMISSED_KEY);
       } catch (error) {
         console.warn('Storage notice dismissal could not be read:', error);
       }
@@ -4701,8 +5002,8 @@
       const notice=document.getElementById('storageRiskNotice');
       const message=document.getElementById('dataSavedNoticeText');
       if(!notice||!message)return;
-      const fileOrigin=location.protocol==='file:';
-      const safariTab=isSafariTabAtRisk();
+      const fileOrigin=false;
+      const safariTab=false;
       const atRisk=fileOrigin||!storageAvailable||safariTab;
       notice.classList.toggle('storage-risk',!storageAvailable);
       const dismissed=atRisk&&isStorageNoticeDismissed();
@@ -4712,7 +5013,6 @@
       if(dismissButton)dismissButton.hidden=!atRisk||dismissed;
       if(!storageAvailable)message.textContent='Browser storage is unavailable. Changes may not survive closing this page; export a JSON backup now.';
       else if(fileOrigin)message.textContent='A quick tip: a file workspace may not move with your browser. Export a JSON backup occasionally to keep a copy.';
-      else if(safariTab)message.textContent='On Apple devices, the browser can erase this planner’s data if you don’t open it for about a week. Add it to your Home Screen (iPhone, iPad) or Dock (Mac) to keep it safe. Settings → About & help shows how.';
       else message.textContent=data.settings.sampleData?'Fictional teacher examples are loaded. Names and figures are illustrative; avoid identifiable student or family information.':'Your data is saved in this browser.';
     }
     function moduleMoney(value, currency = '') {
@@ -4725,14 +5025,15 @@
     function applySpellingPreference() {
       const isUK = data.settings.spelling === 'UK';
       const replacements = isUK
-        ? [['color','colour'],['energized','energised'],['personalize','personalise'],['favorite','favourite'],['organize','organise'],['center','centre']]
-        : [['colour','color'],['energised','energized'],['personalise','personalize'],['favourite','favorite'],['organise','organize'],['centre','center']];
+        ? [['color','colour'],['recolor','recolour'],['energized','energised'],['personalize','personalise'],['favorite','favourite'],['organize','organise'],['center','centre']]
+        : [['colour','color'],['recolour','recolor'],['energised','energized'],['personalise','personalize'],['favourite','favorite'],['organise','organize'],['centre','center']];
       const excluded = '.task-list,.timeline,.journal-card,.vision-board-grid,.habit-card,.calendar-grid,.agenda,#dashboardHabits,#dashboardTasks,#upcomingTimeline,#moodTrackerCard,.module-card,.module-stat,.module-table,.module-chart,.module-breakdown,.task-name,.vision-area-panel';
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      const skipped = 'script,style,textarea,' + excluded;
+      const anyWord = new RegExp('\\b(' + replacements.map(pair => pair[0]).join('|') + ')\\b', 'i');
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
         acceptNode(node) {
-          if (!node.nodeValue || !node.nodeValue.trim() || node.parentElement.closest('script,style,textarea,input')) return NodeFilter.FILTER_REJECT;
-          if (node.parentElement.closest(excluded)) return NodeFilter.FILTER_REJECT;
-          return NodeFilter.FILTER_ACCEPT;
+          if (node.nodeType === Node.ELEMENT_NODE) return node.matches(skipped) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+          return node.nodeValue && anyWord.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
         }
       });
       const textNodes = [];
@@ -5276,6 +5577,7 @@
         plannedActivity:0
       }));
       if (done) {
+        const activeHabitsForMonths = data.habits.map(normalizeHabit).filter(habit => !habit.archived);
         months.forEach(month => {
           if (month.state === 'planned') return;
           const monthRange = getMonthRange(year, month.month);
@@ -5284,7 +5586,7 @@
             const completedDate = task.completedAt || task.due;
             return task.done && completedDate >= monthRange.start && completedDate < dateEnd;
           }).length;
-          const habitCheckIns = data.habits.map(normalizeHabit).filter(habit => !habit.archived)
+          const habitCheckIns = activeHabitsForMonths
             .reduce((sum, habit) => sum + habit.log.filter(date => date >= monthRange.start && date < dateEnd && date <= TODAY()).length, 0);
           const focusSessions = data.focusSessions.filter(session => session.date >= monthRange.start && session.date < dateEnd).length;
           month.activity = tasksDone + habitCheckIns + focusSessions;
@@ -8072,7 +8374,7 @@
         return;
       }
       if (action === 'clear-workspace') {
-        confirmAction('Clear the whole workspace?', 'This removes every task, note, entry and record on this device. Download a backup first if you might want them back.' + (typeof syncHandle !== 'undefined' && syncHandle ? ' Sync is on, so your other devices will be cleared too.' : ''), 'Clear workspace').then(ok => { if (ok) clearWorkspaceNow(); });
+        confirmAction('Clear the whole workspace?', 'This removes every task, note, entry and record in this demo.' + (typeof syncHandle !== 'undefined' && syncHandle ? ' Sync is on, so your other devices will be cleared too.' : ''), 'Clear workspace').then(ok => { if (ok) clearWorkspaceNow(); });
         return;
       }
       if (action === 'clear-workspace-confirmed') {
@@ -8104,7 +8406,7 @@
       if (action === 'more-sidebar') return setSidebarOpen(true);
       if (action === 'dismiss-storage-risk') {
         try {
-          localStorage.setItem(STORAGE_NOTICE_DISMISSED_KEY, String(Date.now()));
+          sessionStorage.setItem(STORAGE_NOTICE_DISMISSED_KEY, String(Date.now()));
         } catch (error) {
           console.warn('Storage notice dismissal could not be saved:', error);
         }
@@ -9110,13 +9412,13 @@
       syncFingerprintCache = { savedAt:data.savedAt || null, fp:fp };
       return fp;
     }
-    function readSyncBase() { try { return JSON.parse(localStorage.getItem(SYNC_BASE_KEY) || 'null'); } catch (_) { return null; } }
-    function writeSyncBase(rev, fp) { try { localStorage.setItem(SYNC_BASE_KEY, JSON.stringify({ rev:rev, fp:fp })); } catch (_) {} }
-    function clearSyncBase() { try { localStorage.removeItem(SYNC_BASE_KEY); } catch (_) {} }
-    function stampSync() { try { localStorage.setItem(SYNC_STAMP_KEY, new Date().toISOString()); } catch (_) {} }
+    function readSyncBase() { try { return JSON.parse(sessionStorage.getItem(SYNC_BASE_KEY) || 'null'); } catch (_) { return null; } }
+    function writeSyncBase(rev, fp) { try { sessionStorage.setItem(SYNC_BASE_KEY, JSON.stringify({ rev:rev, fp:fp })); } catch (_) {} }
+    function clearSyncBase() { try { sessionStorage.removeItem(SYNC_BASE_KEY); } catch (_) {} }
+    function stampSync() { try { sessionStorage.setItem(SYNC_STAMP_KEY, new Date().toISOString()); } catch (_) {} }
     function lastSyncLabel() {
       var last = '';
-      try { last = localStorage.getItem(SYNC_STAMP_KEY) || ''; } catch (_) {}
+      try { last = sessionStorage.getItem(SYNC_STAMP_KEY) || ''; } catch (_) {}
       if (!last) return '';
       var date = new Date(last);
       var time = formatTimeLabel(String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0'));
@@ -9512,86 +9814,6 @@
     }
     labelUnnamedControls();
 
-    /* ===== Installable app (PWA). Only active when opened from a web address; the downloaded file works as before. ===== */
-    var installPrompt = null;
-    var isWebVersion = /^https?:$/.test(location.protocol);
-    var INSTALL_OFFERED_KEY = STORAGE_KEY + '-install-offered';
-    function isInstalledApp() { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
-    function appleBrowserKind() {
-      var ua = navigator.userAgent;
-      if (/iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'mobile';
-      if (/Macintosh/.test(ua) && /Version\/[\d.]+.*Safari\//.test(ua)) return 'mac-safari';
-      return '';
-    }
-    var isAppleMobile = appleBrowserKind() === 'mobile';
-    var isMacSafari = appleBrowserKind() === 'mac-safari';
-    /* Apple's browsers delete a website's saved data after about a week without a visit. Home Screen and Dock apps are not affected. */
-    function isSafariTabAtRisk() { return /^https?:$/.test(location.protocol) && appleBrowserKind() !== '' && !isInstalledApp(); }
-    if (isWebVersion) {
-      var manifestLink = document.createElement('link');
-      manifestLink.rel = 'manifest';
-      manifestLink.href = 'manifest.webmanifest';
-      document.head.appendChild(manifestLink);
-      if ('serviceWorker' in navigator) {
-        var startOfflineSupport = function () {
-          navigator.serviceWorker.register('sw.js').catch(function (error) { console.warn('Offline support could not start:', error); });
-        };
-        if (document.readyState === 'complete') startOfflineSupport(); else window.addEventListener('load', startOfflineSupport);
-      }
-    }
-    function updateInstallRow() {
-      var title = document.getElementById('installTitle'), text = document.getElementById('installTipsText'), action = document.getElementById('installAppAction');
-      if (!title || !text || !action) return;
-      var backup = ' Your data stays on this device, so back up regularly with Back up JSON.';
-      action.innerHTML = '';
-      if (!isWebVersion) {
-        title.textContent = 'Install tips';
-        text.textContent = 'This app works fully offline once the file is saved on your device. Open it in your browser and bookmark it for quick access.' + backup;
-        return;
-      }
-      title.textContent = 'Install the app';
-      if (isInstalledApp()) { text.textContent = 'Installed. Open it from your home screen, dock or Start menu. It works offline.' + backup; return; }
-      if (installPrompt) {
-        text.textContent = 'Install it so it opens in its own window and works offline.' + backup;
-        action.innerHTML = '<button class="button-primary" type="button" data-action="install-app">Install app</button>';
-        return;
-      }
-      var appleData = ' The installed app keeps its own data, separate from Safari. If you already have data here, use Back up JSON first, then Restore backup inside the app.';
-      text.textContent = isAppleMobile
-        ? 'On iPhone or iPad, tap the Share button, then Add to Home Screen.' + appleData
-        : isMacSafari
-          ? 'In Safari, choose File, then Add to Dock.' + appleData
-          : 'It works offline after your first visit. To install it, use your browser’s menu (Install app, or Add to Home screen on a phone) if it’s offered.' + backup;
-    }
-    function installApp() {
-      if (!installPrompt) { updateInstallRow(); return; }
-      var prompt = installPrompt;
-      installPrompt = null;
-      Promise.resolve(prompt.prompt()).catch(function () {});
-      updateInstallRow();
-      Promise.resolve(prompt.userChoice).catch(function () {}).then(updateInstallRow);
-    }
-    window.addEventListener('beforeinstallprompt', function (event) {
-      event.preventDefault();
-      installPrompt = event;
-      updateInstallRow();
-      var offered = '';
-      try { offered = localStorage.getItem(INSTALL_OFFERED_KEY) || ''; } catch (_) {}
-      if (offered) return;
-      setTimeout(function offer() {
-        if (!installPrompt) return;
-        if (document.querySelector('dialog[open]')) { setTimeout(offer, 15000); return; }
-        try { localStorage.setItem(INSTALL_OFFERED_KEY, new Date().toISOString()); } catch (_) {}
-        showActionToast('Install the app?', 'It opens in its own window and works offline. You can also do this later in Settings → About & help.', 'Install', installApp);
-      }, 20000);
-    });
-    window.addEventListener('appinstalled', function () {
-      installPrompt = null;
-      updateInstallRow();
-      showToast('App installed', 'Open Productivity Planner from your home screen, dock or Start menu.');
-    });
-    updateInstallRow();
-
     /* Charts: every canvas gets a "View as table" alternative */
     function recordChart(canvas, labels, series) {
       if (!canvas) return;
@@ -9714,6 +9936,24 @@
         return '<button class="command-item" data-command="' + esc(item[2]) + '"><span>' + iconSvg(item[0]) + '</span><span>' + esc(item[1]) + '</span><small>' + esc(item[3]) + '</small></button>';
       }).join('') || emptyState('⌕', 'Nothing found', 'Try a different word.');
     }
+    /* Command palette keyboard use: Enter runs the top result; the arrow keys move between results. */
+    function commandItems() { return Array.prototype.slice.call(document.querySelectorAll('#commandList [data-command]')); }
+    document.getElementById('commandInput').addEventListener('keydown', function (event) {
+      if (event.isComposing) return;
+      var items = commandItems();
+      if (!items.length) return;
+      if (event.key === 'Enter') { event.preventDefault(); items[0].click(); }
+      else if (event.key === 'ArrowDown') { event.preventDefault(); items[0].focus(); }
+    });
+    document.getElementById('commandList').addEventListener('keydown', function (event) {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      var items = commandItems();
+      var index = items.indexOf(document.activeElement);
+      if (index < 0) return;
+      event.preventDefault();
+      if (event.key === 'ArrowUp' && index === 0) { document.getElementById('commandInput').focus(); return; }
+      items[Math.max(0, Math.min(items.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1)))].focus();
+    });
 
     /* Actions added by this layer */
     var originalHandleAction = handleAction;
@@ -9728,7 +9968,6 @@
       if (action === 'dashboard-calm') return setDashboardHidden(['year', 'strips', 'mood', 'weekly']);
       if (action === 'dashboard-show-all') return setDashboardHidden([]);
       if (action === 'shortcut-help') { var help = document.getElementById('shortcutHelpModal'); help.showModal(); bindDialogFocus(help); return; }
-      if (action === 'install-app') return installApp();
       if (action === 'sync-create') return createSyncFile();
       if (action === 'sync-existing') return useExistingSyncFile();
       if (action === 'sync-now' || action === 'sync-chip') return runSync(true);
@@ -9793,16 +10032,32 @@
       var choice = event.target.closest('[data-sync-choice]');
       if (choice) event.currentTarget.close(choice.dataset.syncChoice);
     });
-    setTimeout(startSync, 400);
+
+    /* ===== Demo version: changes last until the browser is closed; backups and sync come with the full app ===== */
+    var DEMO_SHOP_URL = 'https://www.etsy.com/listing/4620010933/life-productivity-planner-adhd-friendly';
+    var DEMO_LOCKED_ACTIONS = ['export-json', 'import-json', 'sync-create', 'sync-existing', 'sync-now', 'sync-chip', 'sync-disconnect', 'sync-manual-save', 'sync-manual-load', 'sync-restore'];
+    function openDemoShop() { window.open(DEMO_SHOP_URL, '_blank', 'noopener'); }
+    function showDemoLockedToast() {
+      var region = document.getElementById('toastRegion');
+      Array.prototype.forEach.call(region.querySelectorAll('.demo-toast'), function (toast) { toast.remove(); });
+      showActionToast('Available in the full app', 'Backups and sync between devices are turned off in this demo.', 'Buy on Etsy', openDemoShop);
+      var toast = region.lastElementChild;
+      if (!toast) return;
+      toast.classList.add('demo-toast');
+      var mark = toast.querySelector('span[aria-hidden]');
+      if (mark) mark.innerHTML = iconSvg('info');
+    }
+    var demoBaseHandleAction = handleAction;
+    handleAction = function (action, element) {
+      if (DEMO_LOCKED_ACTIONS.indexOf(action) !== -1) return showDemoLockedToast();
+      return demoBaseHandleAction(action, element);
+    };
 
     setSidebarOpen(false);
     document.getElementById('sidebarAppVersion').textContent = APP_VERSION;
     document.getElementById('aboutAppVersion').textContent = APP_VERSION;
     if (firstRun) data = migrate(createSampleWorkspace());
     updateStorageRiskNotice();
-    if(firstRun&&navigator.storage&&typeof navigator.storage.persist==='function'){
-      navigator.storage.persist().catch(error=>console.warn('Persistent storage request failed:',error));
-    }
     renderView('dashboard');
     if (!storageAvailable) showToast('Local storage unavailable', 'Workspace changes will not persist after this page closes.', 'red');
     if (firstRun) {
