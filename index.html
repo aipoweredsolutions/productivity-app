@@ -2199,6 +2199,8 @@
       .priority-pin { flex-wrap: wrap; row-gap: 8px; }
       .priority-pin > .select { order: 1; flex: 1 1 100%; max-width: none; }
     }
+    /* Focus session: long task names made the task menu wider than the dialog on phones */
+    #focusTaskInput { max-width: 100%; }
 
     /* ===== Demo version ===== */
     .demo-banner { padding: 9px 34px; border-bottom: 1px solid color-mix(in srgb, var(--primary) 28%, var(--line)); background: var(--primary-soft); color: var(--primary-on-soft, var(--ink)); font-size: .875rem; line-height: 1.45; text-align: center; }
