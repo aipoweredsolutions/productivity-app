@@ -4,6 +4,20 @@ A free demo of Productivity Planner for Etsy shoppers. It runs in the browser, s
 
 **Get the full app:** [Life Productivity Planner on Etsy](https://www.etsy.com/listing/4620010933/life-productivity-planner-adhd-friendly)
 
+## Screenshots
+
+| Overview | Goals |
+| --- | --- |
+| ![The demo on a computer, with the demo banner at the top](screenshots/demo-overview.jpg) | ![Goals with colour cards](screenshots/demo-goals.jpg) |
+
+On a phone:
+
+<p>
+  <img src="screenshots/demo-phone-overview.jpg" alt="The demo on a phone, with the demo banner at the top" width="250">
+  <img src="screenshots/demo-phone-planner.jpg" alt="Daily planner on a phone" width="250">
+  <img src="screenshots/demo-phone-habits.jpg" alt="Habit tracker on a phone" width="250">
+</p>
+
 ## How the demo differs from the full app
 
 - A banner at the top says it's a demo, that data clears when the browser closes, and links to the Etsy listing.
@@ -19,6 +33,7 @@ A free demo of Productivity Planner for Etsy shoppers. It runs in the browser, s
 | File | What it does |
 | --- | --- |
 | `index.html` | The whole demo in one file. |
+| `screenshots/` | Pictures for this page. The demo never loads them. |
 
 ## Hosting
 
