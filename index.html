@@ -1932,6 +1932,261 @@
     .module-breakdown-row { grid-template-columns: minmax(48px, 1fr) 3fr auto; }
     .setting-row > select { min-width: 0; }
 
+    /* ===== Colour cards: light lime, light yellow, light lavender and light orange =====
+       Content cards in Goals, Projects, Habits, Notes, Journal, the Daily planner, Calendar (Day details), Finances and
+       Wellbeing take the four tones in turn. Overview and Analytics keep their own pastels. Settings, the task table and
+       the calendar month grid stay plain so busy content stays easy to read.
+       Only colours change, so sizes and spacing stay exactly the same. */
+    :root {
+      --tone-lime: #9fce45; --tone-yellow: #f1c84b; --tone-lavender: #a796e8; --tone-orange: #f4a261;
+      --tone-mix: 26%; --tone-fade: 50%; --tone-edge: 70%; --tone-border: 38%; --tone-chip: 42%; --tone-glow: 16%; --tone-glow-hover: 28%;
+    }
+    :root[data-theme="dark"] {
+      --tone-lime: #c2e47f; --tone-yellow: #f3d982; --tone-lavender: #c5b8f7; --tone-orange: #f6bd8f;
+      --tone-mix: 15%; --tone-fade: 45%; --tone-edge: 62%; --tone-border: 34%; --tone-chip: 26%;
+    }
+    :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ) {
+      --tone: var(--tone-lavender);
+      /* !important beats the plain-white card rule near the top of this file, as the Overview and Analytics pastels do */
+      background-color: color-mix(in srgb, var(--tone) var(--tone-mix), var(--card)) !important;
+      background-image: linear-gradient(160deg, transparent 25%, color-mix(in srgb, var(--card) var(--tone-fade), transparent) 100%) !important;
+      border-color: color-mix(in srgb, var(--tone) var(--tone-border), var(--line));
+      border-top-color: color-mix(in srgb, var(--tone) var(--tone-border), var(--line)) !important;
+      box-shadow: inset 0 3px 0 color-mix(in srgb, var(--tone) var(--tone-edge), var(--card)), 0 6px 18px color-mix(in srgb, var(--tone) var(--tone-glow), transparent);
+    }
+    :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ):nth-child(4n+1) { --tone: var(--tone-lime); }
+    :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ):nth-child(4n+2) { --tone: var(--tone-yellow); }
+    :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ):nth-child(4n+3) { --tone: var(--tone-lavender); }
+    :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ):nth-child(4n) { --tone: var(--tone-orange); }
+    :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card)
+    ):hover {
+      border-color: color-mix(in srgb, var(--tone) 48%, var(--line));
+      border-top-color: color-mix(in srgb, var(--tone) 48%, var(--line)) !important;
+      box-shadow: inset 0 3px 0 color-mix(in srgb, var(--tone) 82%, var(--card)), 0 12px 26px color-mix(in srgb, var(--tone) var(--tone-glow-hover), transparent);
+    }
+    :root[data-theme="dark"] :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ) {
+      box-shadow: inset 0 3px 0 color-mix(in srgb, var(--tone) var(--tone-edge), var(--card)), 0 6px 18px rgba(0, 0, 0, .16);
+    }
+    :root[data-theme="dark"] :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card)
+    ):hover {
+      box-shadow: inset 0 3px 0 color-mix(in srgb, var(--tone) 80%, var(--card)), 0 10px 24px rgba(0, 0, 0, .24);
+    }
+    /* Icon tiles, dates and goal progress tracks pick up their card's tone */
+    :is(#view-habits #habitGrid > .habit-card, #view-projects #projectGrid > .project-card) :is(.habit-icon, .project-mark) {
+      color: color-mix(in srgb, var(--tone) 26%, var(--ink));
+      background: color-mix(in srgb, var(--tone) var(--tone-chip), var(--card));
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 40%, transparent);
+    }
+    :is(#view-notes #noteGrid > .card, #view-journal #journalGrid > .card) time { color: color-mix(in srgb, var(--tone) 40%, var(--ink)); }
+    #view-goals #goalGrid > .goal-card .goal-progress .mini-progress { background: color-mix(in srgb, var(--tone) 34%, var(--line)); }
+    /* Links, overdue labels and dates stay readable (4.5:1) on every tone, accent and theme */
+    :root[data-theme="light"] :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ) .text-link { color: color-mix(in srgb, var(--primary) 80%, #000); }
+    :root[data-theme="dark"] :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ) .text-link { color: color-mix(in srgb, var(--primary) 74%, #fff); }
+    :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ) .text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    :root[data-theme="light"] :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ) .module-alert { color: color-mix(in srgb, var(--danger-text) 84%, #000) !important; }
+    :root[data-theme="dark"] :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ) .module-alert { color: color-mix(in srgb, var(--danger-text) 76%, #fff) !important; }
+    @media print { :is(
+      #view-goals #goalSummary > .analytic-card,
+      #view-goals #goalGrid > .goal-card,
+      #view-projects #projectGrid > .project-card,
+      #view-habits #habitSummary > .analytic-card,
+      #view-habits #habitGrid > .habit-card,
+      #view-habits > .card,
+      #view-notes #noteGrid > .card,
+      #view-journal #journalGrid > .card,
+      #view-planner .view-grid > .card,
+      #view-calendar .calendar-shell > .card:not(.calendar-card),
+      #view-finances .module-stat,
+      #view-finances .module-card,
+      #view-wellbeing .module-stat,
+      #view-wellbeing .module-card
+    ) { background: #fff !important; box-shadow: none !important; } }
+
     /* ===== Demo version ===== */
     .demo-banner { padding: 9px 34px; border-bottom: 1px solid color-mix(in srgb, var(--primary) 28%, var(--line)); background: var(--primary-soft); color: var(--primary-on-soft, var(--ink)); font-size: .875rem; line-height: 1.45; text-align: center; }
     .demo-banner p { margin: 0; }
