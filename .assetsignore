@@ -1,7 +1,0 @@
-# Files Cloudflare doesn't publish. The demo only needs index.html.
-.git
-.github
-screenshots
-README.md
-wrangler.jsonc
-.assetsignore

@@ -34,14 +34,10 @@ On a phone:
 | --- | --- |
 | `index.html` | The whole demo in one file. |
 | `screenshots/` | Pictures for this page. The demo never loads them. |
-| `wrangler.jsonc` | Cloudflare hosting settings. |
-| `.assetsignore` | Files Cloudflare doesn't publish: `screenshots/` and this page. |
 
 ## Hosting
 
-This repository is ready for Cloudflare: it includes `wrangler.jsonc`, so there are no build settings to fill in. In the Cloudflare dashboard go to **Workers & Pages** → **Create application** → **GitHub**, pick this repository, keep the project name `productivity-app` and select **Save and Deploy**. Then share the web address Cloudflare gives you (it ends in `workers.dev`, or connect your own domain). If you choose a different project name, change `name` in `wrangler.jsonc` to match, or the builds fail.
-
-Netlify also works with a private repository. It needs no build command; publish the repository folder.
+Host this repository as a static website, for example on Cloudflare Pages or Netlify. Both work with a private repository. There's no build step: set the build command to `exit 0` and the build output directory to `/`. Then share the web address they give you with shoppers.
 
 ## Updating
 

@@ -1,9 +1,0 @@
-// Cloudflare hosting settings. The website serves the files in this folder, except those in .assetsignore.
-// "name" must match the project name in the Cloudflare dashboard, or the builds fail.
-{
-  "name": "productivity-app",
-  "compatibility_date": "2026-12-01",
-  "assets": {
-    "directory": "./"
-  }
-}
